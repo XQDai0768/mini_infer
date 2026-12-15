@@ -1,2 +1,6 @@
-#MacOS
+# MacOS
 .DS_Store
+
+# Out-of-source CMake builds
+/build/
+/build-*/

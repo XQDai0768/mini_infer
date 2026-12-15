@@ -11,14 +11,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(mini_infer_core STATIC
-    src/tensor.cc
-    src/storage.cc
-    src/cpu_allocator.cc
+    src/core/tensor.cc
+    src/core/storage.cc
+    src/core/cpu_allocator.cc
 )
 
 target_compile_features(mini_infer_core PUBLIC cxx_std_17)
 target_include_directories(mini_infer_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/core
 )
 
 include(CTest)

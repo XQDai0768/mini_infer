@@ -1,5 +1,5 @@
-#include "tensor.h"
-#include "cpu_allocator.h"
+#include "core/tensor.h"
+#include "core/cpu_allocator.h"
 
 #include <iostream>
 #include <cassert>

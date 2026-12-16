@@ -1,7 +1,8 @@
-#include "tensor.h"
+#include "core/tensor.h"
 #include <utility>
 #include <cstring>
 #include <limits>
+#include <stdexcept>
 
 namespace mini_infer::tensor{
 
@@ -21,9 +22,7 @@ std::size_t Tensor::numel() const {
         if(item == 0) return 0;
 
         if(ret > std::numeric_limits<std::size_t>::max() / item){
-            throw std::overflow_error(
-                "numel overflow"
-            );
+            throw std::overflow_error("numel overflow");
         }
         ret *= item;
     }
@@ -37,9 +36,7 @@ std::size_t Tensor::nbytes() const{
 
     //乘法溢出检查：count * size > max()  转化=> count > max() / size
     if(count > std::numeric_limits<std::size_t>::max() / size){
-        throw std::overflow_error(
-            "Tensor byte size overflow"
-        );
+        throw std::overflow_error("Tensor byte size overflow");
     }
 
     return count * size;
@@ -66,24 +63,24 @@ Shape Tensor::computeStrides(const Shape& shape){
         auto dim = shape[i - 1];
 
         if(dim < 0){
-            throw std::invalid_argument(
-                "Negative dimension"
-            );
+            throw std::invalid_argument("Negative dimension");
         }
 
         strides[i - 1] = stride;
 
         if(dim != 0 &&
            stride > std::numeric_limits<std::int64_t>::max() / dim){
-            throw std::overflow_error(
-                "Tensor shape overflow"
-            );
+            throw std::overflow_error("Tensor shape overflow");
         }
 
         stride *= dim;
     }
 
     return strides;
+}
+
+Tensor Tensor::emptyLike(const Tensor& other){
+    return Tensor(other.shape_, other.dtype_, other.storage_->allocator());
 }
 
 DataType Tensor::dtype() const{
@@ -105,9 +102,7 @@ const void* Tensor::data() const{
 //传入目标形状，进行变形
 Tensor Tensor::reshape(const Shape& shape) const{
     if(!isContiguous()){
-        throw std::runtime_error(
-            "reshape requires contiguous tensor"
-        );
+        throw std::runtime_error("reshape requires contiguous tensor");
     }
 
     Tensor result = *this;
@@ -116,9 +111,7 @@ Tensor Tensor::reshape(const Shape& shape) const{
     result.strides_ = computeStrides(shape);
 
     if(result.numel() != numel()){
-        throw std::invalid_argument(
-            "reshape: element count mismatch"
-        );
+        throw std::invalid_argument("reshape: element count mismatch");
     }
 
     return result;
@@ -126,15 +119,11 @@ Tensor Tensor::reshape(const Shape& shape) const{
 
 Tensor Tensor::clone() const{
     if(device() != DeviceType::CPU){
-        throw std::runtime_error(
-            "clone: CUDA not supported yet"
-        );
+        throw std::runtime_error("clone: CUDA not supported yet");
     }
 
     if(!isContiguous()){
-        throw std::runtime_error(
-            "clone: non-contiguous tensor not supported yet"
-        );
+        throw std::runtime_error("clone: non-contiguous tensor not supported yet");
     }
 
     Tensor result(shape_, dtype_, storage_->allocator());
@@ -175,9 +164,7 @@ bool Tensor::isContiguous() const{
 //交换两个维度来进行转置
 Tensor Tensor::transpose(std::size_t dim0, std::size_t dim1) const{
     if(dim0 >= ndim() || dim1 >= ndim()){
-        throw std::invalid_argument(
-            "transpose: invalid dim"
-        );
+        throw std::invalid_argument("transpose: invalid dim");
     }
 
     if(dim0 == dim1) return *this;

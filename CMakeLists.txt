@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Core
 add_library(mini_infer_core STATIC
     src/core/tensor.cc
     src/core/storage.cc
@@ -17,10 +18,31 @@ add_library(mini_infer_core STATIC
 )
 
 target_compile_features(mini_infer_core PUBLIC cxx_std_17)
+
 target_include_directories(mini_infer_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# CPU Kernels
+add_library(mini_infer_kernels_cpu STATIC
+    src/kernels/cpu/add_kernel.cc
+)
+
+target_link_libraries(mini_infer_kernels_cpu PUBLIC
+    mini_infer_core
+)
+
+# Operators
+add_library(mini_infer_ops STATIC
+    src/ops/add.cc
+)
+
+target_link_libraries(mini_infer_ops PUBLIC
+    mini_infer_core
+    PRIVATE mini_infer_kernels_cpu
+)
+
+# Test
 include(CTest)
 if(BUILD_TESTING)
     add_executable(mini_infer tests/test_tensor.cc)

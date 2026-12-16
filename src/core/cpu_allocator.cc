@@ -1,6 +1,7 @@
-#include "cpu_allocator.h"
+#include "core/cpu_allocator.h"
 #include <cstdlib>
 #include <new>
+#include <stdexcept>
 
 namespace mini_infer::tensor{
 

@@ -16,6 +16,7 @@ private:
     std::shared_ptr<Storage> storage_;
 
     static Shape computeStrides(const Shape& shape);
+    
 public:
     Tensor(const Shape& shape,
            DataType dtype,
@@ -70,6 +71,9 @@ public:
     bool isContiguous() const;
 
     Tensor transpose(std::size_t dim0, std::size_t dim1) const;
+
+    //创建一个形状、数据类型、分配器与输入一致，但拥有独立 Storage 的连续 Tensor
+    static Tensor emptyLike(const Tensor& other);
 };
 
 }

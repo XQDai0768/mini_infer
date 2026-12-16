@@ -3,6 +3,7 @@
 #include "types.h"
 #include "storage.h"
 #include <memory>
+#include <cstddef>
 
 namespace mini_infer::tensor{
 
@@ -74,6 +75,8 @@ public:
 
     //创建一个形状、数据类型、分配器与输入一致，但拥有独立 Storage 的连续 Tensor
     static Tensor emptyLike(const Tensor& other);
+
+    Tensor contiguous() const;
 };
 
 }

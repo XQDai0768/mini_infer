@@ -3,6 +3,7 @@
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+#include "core/indexing.h"
 
 namespace mini_infer::tensor{
 
@@ -118,26 +119,47 @@ Tensor Tensor::reshape(const Shape& shape) const{
 }
 
 Tensor Tensor::clone() const{
+    // 1. 检查设备
     if(device() != DeviceType::CPU){
-        throw std::runtime_error("clone: CUDA not supported yet");
-    }
-
-    if(!isContiguous()){
-        throw std::runtime_error("clone: non-contiguous tensor not supported yet");
-    }
-
-    Tensor result(shape_, dtype_, storage_->allocator());
-
-    const auto bytes = nbytes();
-    if(bytes > 0){
-        std::memcpy(
-            result.data(),
-            data(),
-            bytes
+        throw std::runtime_error(
+            "clone: CUDA not supported yet"
         );
     }
 
+    // 2. 创建独立的连续 Tensor
+    Tensor result = Tensor::emptyLike(*this);
+
+    const auto n = numel();
+
+    // 3. 处理空 Tensor
+    if(n == 0) return result;
+
+    // 4. 连续内存快速路径
+    if(isContiguous()){
+        std::memcpy(result.data(), data(), nbytes());
+        return result;
+    }
+
+    // 5. 非连续内存通用路径
+    const auto item_size = elementSize(dtype_);
+
+    const auto* src = static_cast<const std::byte*>(data());
+
+    auto* dst = static_cast<std::byte*>(result.data());
+
+    for(std::size_t i = 0; i < n; ++i){
+        const std::size_t offset = computeOffset(i, shape_, strides_);
+
+        std::memcpy(dst + i * item_size, src + offset * item_size, item_size);
+    }
+
     return result;
+}
+
+Tensor Tensor::contiguous() const{
+    if(isContiguous()) return *this;
+
+    return clone();
 }
 
 //本质computeStrides复杂度简化版

@@ -33,8 +33,8 @@ void addStrided(const Tensor& a, const Tensor& b, Tensor& out){
     const auto& strides_b = b.strides();
 
     for(std::size_t i = 0; i < n; ++i){
-        std::size_t offset_a = computeOffset(i, shape, strides_a);
-        std::size_t offset_b = computeOffset(i, shape, strides_b);
+        const std::size_t offset_a = computeOffset(i, shape, strides_a);
+        const std::size_t offset_b = computeOffset(i, shape, strides_b);
         out_ptr[i] = a_ptr[offset_a] + b_ptr[offset_b];
     }
 }

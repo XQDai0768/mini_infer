@@ -81,7 +81,11 @@ Shape Tensor::computeStrides(const Shape& shape){
 }
 
 Tensor Tensor::emptyLike(const Tensor& other){
-    return Tensor(other.shape_, other.dtype_, other.storage_->allocator());
+    return emptyLike(other, other.shape_);
+}
+
+Tensor Tensor::emptyLike(const Tensor& other, const Shape& shape){
+    return Tensor(shape, other.dtype_, other.storage_->allocator());
 }
 
 DataType Tensor::dtype() const{

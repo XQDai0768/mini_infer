@@ -35,7 +35,7 @@ Tensor& relu_(Tensor& input){
 
     switch(input.device()){
         case DeviceType::CPU :
-            kernels::cpu::relu_Kernel(input);
+            kernels::cpu::reluInplaceKernel(input);
             break;
         case DeviceType::CUDA :
             throw std::runtime_error("relu_: CUDA backend not implemented");

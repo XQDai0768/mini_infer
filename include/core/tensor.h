@@ -76,6 +76,8 @@ public:
     //创建一个形状、数据类型、分配器与输入一致，但拥有独立 Storage 的连续 Tensor
     static Tensor emptyLike(const Tensor& other);
 
+    static Tensor emptyLike(const Tensor& other, const Shape& shape);
+
     Tensor contiguous() const;
 };
 

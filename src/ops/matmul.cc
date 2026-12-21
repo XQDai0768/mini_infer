@@ -16,10 +16,6 @@ Tensor matmul(const Tensor& a, const Tensor& b){
         throw std::invalid_argument("Invalid shape");
     }
 
-    if(!a.isContiguous() || !b.isContiguous()){
-        throw std::invalid_argument("Only support contiguous now");
-    }
-
     if(a.dtype() != b.dtype()){
         throw std::invalid_argument("matmul: DataType mismatch");
     }

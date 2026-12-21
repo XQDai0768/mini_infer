@@ -61,7 +61,19 @@ int main(){
     expectInvalid(ints, ints);
     expectInvalid(ints, a);
 
-    // v2.5.1 仅接受连续矩阵，v2.5.2 改为验证转置后的乘积。
-    expectInvalid(b.transpose(0,1), b);
-    expectInvalid(a, a.transpose(0,1));
+    // K > N：错误地读取 B[k,k] 会在最后一次迭代越界。
+    checkProduct(b.transpose(0,1), b, {251,278,278,308});
+    checkProduct(a, a.transpose(0,1), {14,32,32,77});
+
+    // 同一组逻辑矩阵，用不同物理布局表示。M=2, K=3, N=4。
+    const auto left = matrix({3,2}, {1,4, 2,5, 3,6}).transpose(0,1);
+    const auto right = matrix({4,3}, {1,0,0, 0,1,0, 0,0,1, 1,-1,2}).transpose(0,1);
+    assert(!left.isContiguous() && !right.isContiguous());
+    const std::vector<float> expected{1,2,3,5, 4,5,6,11};
+    checkProduct(left, matrix({3,4}, {1,0,0,1, 0,1,0,-1, 0,0,1,2}), expected);
+    checkProduct(a, right, expected);
+    checkProduct(left, right, expected);
+    checkProduct(left, matrix({3,0}, {}), {});
+    checkProduct(matrix({0,3}, {}), right, {});
+    expectInvalid(left, a);
 }
